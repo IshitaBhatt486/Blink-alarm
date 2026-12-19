@@ -1,0 +1,56 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build
+/coverage/
+.widget_preview/
+app.*.symbols
+app.*.map.json
+**/doc/api/
+
+# Android
+.gradle/
+.kotlin/
+.cxx/
+/android/local.properties
+/android/captures/
+/android/app/debug
+/android/app/profile
+/android/app/release
+GeneratedPluginRegistrant.java
+
+# iOS (more in ios/.gitignore)
+.build/
+.swiftpm/
+**/ios/Flutter/.last_build_id
+
+# Signing keys and secrets: never commit these
+key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+
+# Built apps: attach these to a GitHub release instead
+/release/
+*.apk
+*.aab
+*.ipa
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+context.md

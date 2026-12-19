@@ -1,0 +1,4 @@
+# The Gradle wrapper is committed so that tests run from a fresh clone.
+/.gradle
+/local.properties
+GeneratedPluginRegistrant.java
