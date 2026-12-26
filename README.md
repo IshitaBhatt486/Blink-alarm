@@ -36,6 +36,27 @@ One quiet sound at night asks if you're still up. Tap **I'm awake** and you get 
 - **Built to survive** a closed app, a reboot, and clock or timezone changes.
 - **Private.** Works offline, with no account.
 
+## Beyond a basic version
+
+| | Basic version | Blink |
+|---|---|---|
+| **App closed** | Timers stop | Native engine keeps going |
+| **Phone restarts** | Alarms are lost | Restored, even before unlock |
+| **Reply right at the deadline** | Both sets of alarms can win | Exactly one wins |
+| **Clock or timezone changes** | Wrong or missed alarms | Times stay right |
+| **Something is blocked** | Fails silently | Tells you what, and why it matters |
+
+"Basic version" means a typical first implementation, compared by design rather than benchmarked.
+
+| In numbers | |
+|---|---|
+| Automated tests | **66** |
+| Release APK | **33.7 MB**, down from 341.1 MB in the first build |
+| System alarms armed at once | **2 at most**, however many nudges you have |
+| Internet permissions | **0** |
+
+The full comparison, all the numbers and the techniques behind them are in [docs/improvements.md](docs/improvements.md).
+
 ## Platforms
 
 | Platform | Status |
