@@ -36,21 +36,27 @@ class HomeScreen extends StatelessWidget {
         : 'No nudges coming up';
 
     return Scaffold(
-      floatingActionButton: s.nudges.isEmpty
+      floatingActionButton: s.nudges.isEmpty || alert
           ? null
           : FloatingActionButton.extended(onPressed: () => openEditor(context), icon: const Icon(Icons.add), label: const Text('New nudge')),
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 112),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 112),
           children: [
             Align(alignment: Alignment.centerLeft, child: Eyes(openness: alert ? 1 : 0.55, size: 40, blink: true)),
             const SizedBox(height: 18),
             Semantics(liveRegion: true, header: true, child: Text(headline, style: Theme.of(context).textTheme.headlineMedium)),
             const SizedBox(height: 20),
-            for (final r in ringing) RingingCard(r),
-            for (final p in s.pending) PendingCard(key: ValueKey(p.id), session: p),
             if (critical.isNotEmpty) _Warning(critical, openSettings),
+            if (alert && s.nudges.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(onPressed: () => openEditor(context), icon: const Icon(Icons.add), label: const Text('New nudge')),
+              ),
             if (s.nudges.isEmpty) const _Empty() else for (final n in s.nudges) NudgeCard(n),
             if (upcoming.isNotEmpty) ...[
               const SectionTitle('Alarms set'),
@@ -66,11 +72,33 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ],
+              ),
+            ),
+            // At the bottom, where a thumb reaches with one hand.
+            if (alert)
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Column(
+                    children: [
+                      for (final r in ringing) RingingCard(r),
+                      for (final p in s.pending) PendingCard(key: ValueKey(p.id), session: p),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
+
+/// Large enough to hit half asleep.
+final _big = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(72)),
+  textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Figtree', fontSize: 20, fontWeight: FontWeight.w600)),
+);
 
 class _Empty extends StatelessWidget {
   const _Empty();
@@ -132,15 +160,11 @@ class RingingCard extends StatelessWidget {
             children: [
               Text(ring.label.isEmpty ? 'Alarm ringing' : '${ring.label} is ringing', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  if (ring.snooze) ...[
-                    Expanded(child: OutlinedButton(onPressed: () => attempt(context, () => api.snooze(ring.id)), child: const Text('Snooze'))),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(child: FilledButton(onPressed: () => attempt(context, () => api.dismiss(ring.id)), child: const Text('Dismiss'))),
-                ],
-              ),
+              if (ring.snooze) ...[
+                OutlinedButton(style: _big, onPressed: () => attempt(context, () => api.snooze(ring.id)), child: const Text('Snooze')),
+                const SizedBox(height: 12),
+              ],
+              FilledButton(style: _big, onPressed: () => attempt(context, () => api.dismiss(ring.id)), child: const Text('Dismiss')),
             ],
           ),
         ),
@@ -190,6 +214,7 @@ class _PendingCardState extends State<PendingCard> {
               Text('${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')} left to reply'),
               const SizedBox(height: 16),
               FilledButton(
+                style: _big,
                 onPressed: () {
                   HapticFeedback.mediumImpact();
                   attempt(context, () => ModelScope.read(context).api.accept(widget.session.id));

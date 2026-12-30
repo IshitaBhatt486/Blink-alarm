@@ -140,6 +140,7 @@ void main() {
     for (final tab in ['History', 'Settings', 'Nudges']) {
       await tapOn(t, find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
     }
+    await t.scrollUntilVisible(find.text('New nudge'), 120, scrollable: find.byType(Scrollable).first);
     await tapOn(t, find.text('New nudge'));
     await tapOn(t, find.text('Add alarm').first);
     expect(t.takeException(), isNull);
