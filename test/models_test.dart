@@ -35,4 +35,36 @@ void main() {
   test('missing preferences fall back to defaults', () {
     expect(Prefs.fromJson({'windowMinutes': 3}).toJson(), const Prefs(windowMinutes: 3).toJson());
   });
+
+  group('a better time is suggested', () {
+    List<Session> nights(String answers, {int hour = 23}) => [
+      for (final (i, a) in answers.split('').indexed)
+        Session.fromJson({
+          'id': i,
+          'nudgeId': 'n1',
+          'name': 'x',
+          'state': a == 'A' ? 'ACCEPTED' : 'MISSED',
+          'scheduledAt': DateTime(2026, 1, i + 1, hour).millisecondsSinceEpoch,
+          'deadline': DateTime(2026, 1, i + 1, hour, 10).millisecondsSinceEpoch,
+          'resolvedAt': null,
+          'shown': true,
+        }),
+    ];
+
+    test('only when the answer is nearly always the same', () {
+      expect(Suggestion.of(nudge(), nights('AAAAAAA'))!.better.toJson(), containsPair('minute', 30));
+      final early = Suggestion.of(nudge(), nights('MMMMMMM'))!.better;
+      expect((early.hour, early.minute), (22, 30));
+      expect(Suggestion.of(nudge(), nights('AAMAMMA')), isNull);
+      expect(Suggestion.of(nudge(), nights('AAAAA')), isNull, reason: 'too few nights');
+    });
+
+    test('not from nights at another time, and not onto the wrong weekday', () {
+      expect(Suggestion.of(nudge(), nights('AAAAAAA', hour: 22)), isNull);
+      final late = nudge().copyWith(minute: 0, hour: 0, days: 31);
+      expect(Suggestion.of(late, nights('MMMMMMM', hour: 0)), isNull);
+      final daily = Suggestion.of(late.copyWith(days: everyDay), nights('MMMMMMM', hour: 0))!.better;
+      expect((daily.hour, daily.minute), (23, 30));
+    });
+  });
 }

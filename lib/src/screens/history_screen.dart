@@ -48,10 +48,42 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                for (final n in model.state.nudges)
+                  if (Suggestion.of(n, all) case final s?) _Better(s),
                 if (shown.isEmpty) const _Note('No results of this kind yet.'),
                 for (final s in shown) _Entry(s),
               ],
             ),
+    );
+  }
+}
+
+class _Better extends StatelessWidget {
+  const _Better(this.s);
+  final Suggestion s;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = clockText(context, s.better.hour, s.better.minute);
+    final later = s.awake * 2 > s.nights;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        color: Tones.of(context).awakeSoft,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Move "${s.nudge.name}" to $time?', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text('You were awake ${s.awake} of ${s.nights} times. ${later ? 'A later' : 'An earlier'} nudge would tell it more about your night.'),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => attempt(context, () => ModelScope.read(context).api.save(s.better)), child: Text('Move to $time')),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

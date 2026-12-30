@@ -244,6 +244,34 @@ class Session {
   final List<Ring> rings;
 }
 
+/// A better time for a nudge that always gets the same answer.
+///
+/// A nudge is useful when the answer is open. If you are awake nearly every time, it should
+/// come later; if you never answer, earlier. The share is pulled towards your overall share, so
+/// a few nights in a row don't decide (a Bayesian average, worth four nights).
+class Suggestion {
+  const Suggestion(this.nudge, this.awake, this.nights, this.better);
+  final Nudge nudge, better;
+  final int awake, nights;
+
+  static const _minNights = 6, _weight = 4, _step = 30;
+
+  static Suggestion? of(Nudge n, List<Session> history) {
+    if (!n.enabled || n.date != null) return null;
+    final answered = history.where((s) => s.shown && (s.state == 'ACCEPTED' || s.state == 'MISSED')).toList();
+    final mine = answered.where((s) => s.nudgeId == n.id && s.scheduledAt.hour == n.hour && s.scheduledAt.minute == n.minute);
+    final nights = mine.length, awake = mine.where((s) => s.state == 'ACCEPTED').length;
+    if (nights < _minNights) return null;
+    final overall = answered.where((s) => s.state == 'ACCEPTED').length / answered.length;
+    final share = (awake + _weight * overall) / (nights + _weight);
+    final shift = share > 0.85 ? _step : share < 0.15 ? -_step : 0;
+    final at = n.hour * 60 + n.minute + shift;
+    final wraps = at < 0 || at >= 1440;
+    if (shift == 0 || (wraps && n.days != everyDay)) return null; // the weekdays would be wrong
+    return Suggestion(n, awake, nights, n.copyWith(hour: at % 1440 ~/ 60, minute: at % 60));
+  }
+}
+
 class Prefs {
   const Prefs({
     this.nudgeSound = 'builtin:drop',
