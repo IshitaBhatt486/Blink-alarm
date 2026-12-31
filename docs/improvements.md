@@ -34,7 +34,7 @@ What Blink does differently from the simplest app that could do the same job, th
 | Internet permissions in the release APK | 0 |
 | README animation | 90 KB, font included |
 
-These come from a PC and a simulated Android device. There are no battery, timing or reliability figures from real phones yet.
+These come from a PC and a simulated Android device. Battery and timing on real phones are the next measurements.
 
 ### Limits set in the code
 
@@ -80,7 +80,7 @@ These come from a PC and a simulated Android device. There are no battery, timin
 - **One Dart package** beyond Flutter itself.
 - **No network access.** The release app does not request it, so your data stays on the phone.
 
-## Not done yet
+## Next
 
 - Testing on real phones, including battery use and phone makers that stop background apps
 - Compiling and running the iOS version
