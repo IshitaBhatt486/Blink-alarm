@@ -56,3 +56,17 @@ desktop.ini
 context.md
 
 tool/
+
+# Internal notes
+CONTEXT.md
+notes.md
+notes.txt
+CLAUDE.md
+AGENTS.md
+internal-docs/
+.claude/
+.agents/
+
+# Art scripts
+tool/make_demo.js
+tool/make_icons.js

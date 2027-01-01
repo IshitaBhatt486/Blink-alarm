@@ -1,12 +1,12 @@
-<div align="center">
-
-<img src="docs/icon.png" width="96" alt="Two open eyes">
+<p align="center">
+  <picture>
+    <source srcset="media/banner.webp" type="image/webp">
+    <img src="media/banner.gif" alt="Two blinking eyes beside the hand-lettered title Blink" width="960">
+  </picture>
+</p>
 
 # Blink
-
-### Still Up?
-
-</div>
+<!-- stats:start --><!-- stats:end -->
 
 **For people who never know when they'll fall asleep.**
 
@@ -14,8 +14,10 @@ One quiet sound at night asks if you're still up. Tap **I'm awake** and you get 
 
 <p align="center"><img src="docs/demo.svg" width="720" alt="At 11 PM a nudge asks: still awake? Tapping I'm awake sets an alarm for 9:00. Not replying sets one for 6:30."></p>
 
-> [!WARNING]
-> **Currently undergoing testing, might be unstable on some devices**.
+**Android download:** [`blink-1.0.0.apk`](../../releases/latest) from the latest release.
+
+> [!NOTE]
+> Early release. Phones differ in how they treat background apps, so keep a backup alarm for the first few nights.
 
 ## Screenshots
 
@@ -32,6 +34,8 @@ One quiet sound at night asks if you're still up. Tap **I'm awake** and you get 
 
 - **One sound, once.** A nudge never repeats or nags.
 - **Two sets of alarms.** Choose what rings if you reply, and what rings if you don't.
+- **Made for one hand.** The reply, snooze and dismiss buttons are 72 points high and sit at the bottom, where a thumb reaches.
+- **Finds a better time.** If you nearly always reply, or never do, the history suggests moving the nudge by half an hour.
 - **As many nudges as you like**, one-time or on chosen days.
 - **Built to survive** a closed app, a reboot, and clock or timezone changes.
 - **Private.** Works offline, with no account.
@@ -61,8 +65,8 @@ The full comparison, all the numbers and the techniques behind them are in [docs
 
 | Platform | Status |
 |---|---|
-| Android 8.0+ | In testing |
-| iOS | Experimental, Unstable|
+| Android 8.0+ | Early release |
+| iOS | Preview, build from source |
 
 ## Build
 
@@ -70,7 +74,7 @@ Requires Flutter 3.50, JDK 17, Android SDK 36 and NDK 28.2.
 
 ```sh
 flutter pub get
-flutter build apk --release
+flutter build apk --release --target-platform android-arm,android-arm64
 ```
 
 Without `android/key.properties`, the APK is signed with a debug key. To use your own key, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in that file.
@@ -104,3 +108,19 @@ Flutter draws the screens. A native Kotlin engine makes every decision, so nudge
 ## Credits
 
 The font is [Figtree](assets/fonts/OFL.txt), under the SIL Open Font License.
+
+## Problems solved
+
+All cases are in [improvements](docs/improvements.md). The largest:
+
+| What went wrong | How it was found | Fix | Effect |
+|---|---|---|---|
+| The app was huge | Listing the contents of the APK | Remove debug symbols from the Flutter engine | 341.1 → **33.7 MB** |
+| Answering at the very last moment could set both groups of alarms | A test that repeats the race 25 times | One database update decides | One winner every time |
+| The README's build command made a 49.4 MB app | Building it again and listing the contents | It also packed a version for PC emulators. The command now names phone processors only | 49.4 → **33.2 MB** |
+
+The formulas are explained in [the maths](docs/math.md).
+
+## Licence
+
+Open source under the [MIT Licence](LICENSE).
